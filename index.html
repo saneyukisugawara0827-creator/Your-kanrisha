@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>YOUR Admin - 管理者ダッシュボード</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="YOUR Admin">
+  <link id="apple-icon" rel="apple-touch-icon" href="">
+  <link id="fav-icon" rel="icon" href="">
+  <title>YOUR Admin</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
       background-color: #0f172a;
       color: #f8fafc;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
@@ -27,11 +33,12 @@
     .lock-box {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 28px 22px;
-      max-width: 360px;
+      max-width: 350px;
       width: 100%;
       text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
     .lock-box h2 { font-size: 18px; margin-bottom: 8px; }
     .lock-box p { font-size: 12px; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
@@ -53,7 +60,7 @@
       padding: 12px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #3498db, #2ecc71);
+      background: linear-gradient(135deg, #ef4444, #f97316);
       color: #fff;
       font-weight: bold;
       font-size: 14px;
@@ -61,26 +68,37 @@
     }
     header {
       background: #1e293b;
-      padding: 14px 16px;
+      padding: 12px 16px;
+      padding-top: max(12px, env(safe-area-inset-top));
       border-bottom: 1px solid #334155;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
     header h1 { font-size: 16px; display: flex; align-items: center; gap: 6px; }
     .badge-admin { background: #ef4444; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
     .header-actions { display: flex; gap: 6px; }
-    .mini-top-btn { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; overflow-x: auto; }
-    .tab-btn { flex: 1; padding: 12px 4px; background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
-    main { flex: 1; max-width: 680px; width: 100%; margin: 0 auto; padding: 16px; overflow-y: auto; }
+    .mini-top-btn { background: #334155; color: #e2e8f0; border: none; padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; flex-shrink: 0; }
+    .tab-btn { flex: 1; padding: 12px 4px; background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab-btn.active { color: #f87171; border-bottom-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+    main {
+      flex: 1;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
     .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 4px; text-align: center; }
-    .stat-num { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .stat-num { font-size: 18px; font-weight: 800; color: #f87171; }
     .stat-label { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .form-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
-    .form-box h3 { font-size: 14px; color: #38bdf8; margin-bottom: 10px; }
+    .form-box { background: #1e293b; border: 1px solid #ef4444; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .form-box h3 { font-size: 14px; color: #f87171; margin-bottom: 10px; }
     .admin-input {
       width: 100%;
       padding: 10px;
@@ -88,7 +106,7 @@
       border: 1px solid #475569;
       background: #0f172a;
       color: #fff;
-      font-size: 14px;
+      font-size: 16px;
       margin-bottom: 8px;
       outline: none;
       font-family: inherit;
@@ -105,16 +123,16 @@
 <body>
   <div id="lock-screen">
     <div class="lock-box">
-      <h2>🔐 YOUR 管理者ロック</h2>
-      <p id="lock-desc">初回アクセスです。今後使用する管理者パスコード（英数字）を設定してください。</p>
+      <h2>🔐 YOUR Admin</h2>
+      <p id="lock-desc">初回起動です。管理者パスコード（英数字）を設定してください。</p>
       <input type="password" id="pass-input" placeholder="パスコードを入力">
-      <button type="button" id="unlock-btn" class="btn-primary">ログイン / 設定</button>
+      <button type="button" id="unlock-btn" class="btn-primary">ロック解除 / 設定</button>
     </div>
   </div>
   <header>
-    <h1>🛠️ YOUR Admin <span class="badge-admin">管理者</span></h1>
+    <h1>🛠️ YOUR Admin <span class="badge-admin">APP</span></h1>
     <div class="header-actions">
-      <button type="button" id="reset-pass-btn" class="mini-top-btn">🔑 PW変更</button>
+      <button type="button" id="reset-pass-btn" class="mini-top-btn">🔑 PW</button>
       <button type="button" id="refresh-btn" class="mini-top-btn">🔄 更新</button>
     </div>
   </header>
@@ -137,7 +155,7 @@
     <div id="panel-news" class="tab-panel">
       <div class="form-box">
         <h3>📢 公式サイトにお知らせを投稿</h3>
-        <input type="text" id="news-title-input" class="admin-input" placeholder="タイトル（例：your memo を公開しました！）">
+        <input type="text" id="news-title-input" class="admin-input" placeholder="タイトル（例：新機能を追加しました！）">
         <textarea id="news-body-input" class="admin-input" rows="3" placeholder="お知らせの本文を入力..."></textarea>
         <button type="button" id="news-post-btn" class="btn-primary">公式サイトに公開する</button>
       </div>
@@ -146,9 +164,9 @@
 
     <div id="panel-chats" class="tab-panel" style="display:none;">
       <div class="form-box">
-        <h3>📣 チャット部屋へ管理者アナウンスを送信</h3>
-        <input type="tel" id="ann-room-input" inputmode="numeric" maxlength="5" class="admin-input" placeholder="送信先の5桁番号（例：00000 で全体ロビー）" value="00000">
-        <textarea id="ann-msg-input" class="admin-input" rows="2" placeholder="アナウンス内容（例：メンテナンスのお知らせ...）"></textarea>
+        <h3>📣 チャット部屋へ管理者アナウンス</h3>
+        <input type="tel" id="ann-room-input" inputmode="numeric" maxlength="5" class="admin-input" placeholder="送信先の5桁番号（00000 で全体）" value="00000">
+        <textarea id="ann-msg-input" class="admin-input" rows="2" placeholder="アナウンス内容を入力..."></textarea>
         <button type="button" id="ann-send-btn" class="btn-primary">アナウンスを送信する</button>
       </div>
       <div id="chat-list"></div>
@@ -157,6 +175,29 @@
     <div id="panel-inquiries" class="tab-panel" style="display:none;"></div>
     <div id="panel-memos" class="tab-panel" style="display:none;"></div>
   </main>
+
+  <script>
+    (function() {
+      const c = document.createElement("canvas"); c.width = 180; c.height = 180;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 180, 180);
+      grad.addColorStop(0, "#1e293b"); grad.addColorStop(1, "#0f172a");
+      g.fillStyle = grad; g.fillRect(0, 0, 180, 180);
+
+      g.strokeStyle = "#ef4444"; g.lineWidth = 10;
+      g.strokeRect(18, 18, 144, 144);
+
+      g.fillStyle = "#ffffff"; g.font = "bold 46px sans-serif"; g.textAlign = "center";
+      g.fillText("YOUR", 90, 92);
+
+      g.fillStyle = "#ef4444"; g.font = "bold 24px sans-serif";
+      g.fillText("ADMIN", 90, 128);
+
+      const u = c.toDataURL("image/png");
+      document.getElementById("apple-icon").href = u;
+      document.getElementById("fav-icon").href = u;
+    })();
+  </script>
   <script>
     const lockScreen = document.getElementById("lock-screen");
     const lockDesc = document.getElementById("lock-desc");
@@ -164,7 +205,7 @@
     let savedPass = localStorage.getItem("yourGroupAdminPass");
 
     if (savedPass) {
-      lockDesc.textContent = "管理者パスコードを入力してダッシュボードを開きます。";
+      lockDesc.textContent = "管理者パスコードを入力してアプリを開きます。";
     }
 
     function tryUnlock() {
@@ -173,7 +214,7 @@
       if (!savedPass) {
         localStorage.setItem("yourGroupAdminPass", val);
         savedPass = val;
-        alert("管理者パスコードを設定しました！次回からこのコードでログインできます。");
+        alert("管理者パスコードを設定しました！");
         lockScreen.style.display = "none";
         initAdmin();
       } else if (val === savedPass) {
