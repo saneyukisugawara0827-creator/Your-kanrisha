@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>YOUR Admin - 管理者ダッシュボード</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .lock-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+    .lock-box h2 { font-size: 18px; margin-bottom: 8px; }
+    .lock-box p { font-size: 12px; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
+    #pass-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3498db, #2ecc71);
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    header {
+      background: #1e293b;
+      padding: 14px 16px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .badge-admin { background: #ef4444; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+    .header-actions { display: flex; gap: 6px; }
+    .mini-top-btn { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 12px 4px; background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+    main { flex: 1; max-width: 680px; width: 100%; margin: 0 auto; padding: 16px; overflow-y: auto; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+    .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 4px; text-align: center; }
+    .stat-num { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .stat-label { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .form-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .form-box h3 { font-size: 14px; color: #38bdf8; margin-bottom: 10px; }
+    .admin-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 8px;
+      outline: none;
+      font-family: inherit;
+    }
+    .item-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .item-title { font-weight: bold; font-size: 14px; color: #f1f5f9; word-break: break-all; }
+    .item-time { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+    .item-body { font-size: 13px; color: #cbd5e1; line-height: 1.5; white-space: pre-wrap; word-break: break-word; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .btn-del { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .empty-msg { text-align: center; color: #64748b; font-size: 13px; padding: 30px 10px; }
+  </style>
+</head>
+<body>
+  <div id="lock-screen">
+    <div class="lock-box">
+      <h2>🔐 YOUR 管理者ロック</h2>
+      <p id="lock-desc">初回アクセスです。今後使用する管理者パスコード（英数字）を設定してください。</p>
+      <input type="password" id="pass-input" placeholder="パスコードを入力">
+      <button type="button" id="unlock-btn" class="btn-primary">ログイン / 設定</button>
+    </div>
+  </div>
+  <header>
+    <h1>🛠️ YOUR Admin <span class="badge-admin">管理者</span></h1>
+    <div class="header-actions">
+      <button type="button" id="reset-pass-btn" class="mini-top-btn">🔑 PW変更</button>
+      <button type="button" id="refresh-btn" class="mini-top-btn">🔄 更新</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="news">📢 お知らせ</button>
+    <button type="button" class="tab-btn" data-tab="chats">💬 チャット</button>
+    <button type="button" class="tab-btn" data-tab="inquiries">✉️ 問合せ</button>
+    <button type="button" class="tab-btn" data-tab="memos">📝 メモ</button>
+  </div>
+
+  <main>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="cnt-news">0</div><div class="stat-label">お知らせ</div></div>
+      <div class="stat-card"><div class="stat-num" id="cnt-chat">0</div><div class="stat-label">チャット部屋</div></div>
+      <div class="stat-card"><div class="stat-num" id="cnt-inq">0</div><div class="stat-label">問合せ</div></div>
+      <div class="stat-card"><div class="stat-num" id="cnt-memo">0</div><div class="stat-label">共有メモ</div></div>
+    </div>
+
+    <div id="panel-news" class="tab-panel">
+      <div class="form-box">
+        <h3>📢 公式サイトにお知らせを投稿</h3>
+        <input type="text" id="news-title-input" class="admin-input" placeholder="タイトル（例：your memo を公開しました！）">
+        <textarea id="news-body-input" class="admin-input" rows="3" placeholder="お知らせの本文を入力..."></textarea>
+        <button type="button" id="news-post-btn" class="btn-primary">公式サイトに公開する</button>
+      </div>
+      <div id="news-list"></div>
+    </div>
+
+    <div id="panel-chats" class="tab-panel" style="display:none;">
+      <div class="form-box">
+        <h3>📣 チャット部屋へ管理者アナウンスを送信</h3>
+        <input type="tel" id="ann-room-input" inputmode="numeric" maxlength="5" class="admin-input" placeholder="送信先の5桁番号（例：00000 で全体ロビー）" value="00000">
+        <textarea id="ann-msg-input" class="admin-input" rows="2" placeholder="アナウンス内容（例：メンテナンスのお知らせ...）"></textarea>
+        <button type="button" id="ann-send-btn" class="btn-primary">アナウンスを送信する</button>
+      </div>
+      <div id="chat-list"></div>
+    </div>
+
+    <div id="panel-inquiries" class="tab-panel" style="display:none;"></div>
+    <div id="panel-memos" class="tab-panel" style="display:none;"></div>
+  </main>
+  <script>
+    const lockScreen = document.getElementById("lock-screen");
+    const lockDesc = document.getElementById("lock-desc");
+    const passInput = document.getElementById("pass-input");
+    let savedPass = localStorage.getItem("yourGroupAdminPass");
+
+    if (savedPass) {
+      lockDesc.textContent = "管理者パスコードを入力してダッシュボードを開きます。";
+    }
+
+    function tryUnlock() {
+      const val = passInput.value.trim();
+      if (!val) return;
+      if (!savedPass) {
+        localStorage.setItem("yourGroupAdminPass", val);
+        savedPass = val;
+        alert("管理者パスコードを設定しました！次回からこのコードでログインできます。");
+        lockScreen.style.display = "none";
+        initAdmin();
+      } else if (val === savedPass) {
+        lockScreen.style.display = "none";
+        initAdmin();
+      } else {
+        alert("パスコードが違います。");
+        passInput.value = "";
+      }
+    }
+    document.getElementById("unlock-btn").addEventListener("click", tryUnlock);
+    passInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+
+    document.getElementById("reset-pass-btn").addEventListener("click", () => {
+      const next = prompt("新しい管理者パスコードを入力してください");
+      if (next && next.trim()) {
+        localStorage.setItem("yourGroupAdminPass", next.trim());
+        alert("パスコードを変更しました。");
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.style.display = "none");
+        document.getElementById("panel-" + target).style.display = "block";
+      });
+    });
+
+    function loadScript(src) {
+      return new Promise((res, rej) => {
+        const s = document.createElement("script"); s.src = src; s.onload = res;
+        s.onerror = () => rej(new Error("通信エラー")); document.head.appendChild(s);
+      });
+    }
+    function escapeHTML(str) { const d = document.createElement("div"); d.textContent = String(str || ""); return d.innerHTML; }
+    function formatChatDbKey(raw) {
+      const digits = String(raw || "").replace(/[^0-9]/g, "");
+      const padded = (digits.length === 0 ? "00000" : digits).padEnd(5, "0").slice(0, 5);
+      return padded.slice(0, 3) + "_" + padded.slice(3, 5) + "_yourchat_ID";
+    }
+
+    async function initAdmin() {
+      const base = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+      await loadScript(base + "firebase-app-compat.js");
+      await loadScript(base + "firebase-database-compat.js");
+      const pid = "your-chat-d7d75";
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: "AIzaSyCVJhugwwz4xTsFpeTMet9lt63QbC9AFXc",
+          authDomain: pid + ".firebaseapp" + ".com",
+          databaseURL: "https://" + pid + "-default-rtdb.firebaseio" + ".com",
+          projectId: pid, storageBucket: pid + ".firebasestorage" + ".app",
+          messagingSenderId: "980282020352", appId: "1:980282020352:web:437bf0211ce263bea4bee5"
+        });
+      }
+      const db = firebase.database();
+
+      document.getElementById("news-post-btn").addEventListener("click", () => {
+        const title = document.getElementById("news-title-input").value.trim();
+        const body = document.getElementById("news-body-input").value.trim();
+        if (!title || !body) { alert("タイトルと本文を入力してください"); return; }
+        const now = new Date();
+        const dateStr = now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate();
+        db.ref("news").push({ title: title, body: body, date: dateStr }).then(() => {
+          document.getElementById("news-title-input").value = "";
+          document.getElementById("news-body-input").value = "";
+          alert("お知らせを公開しました！");
+          loadAllData();
+        });
+      });
+
+      document.getElementById("ann-send-btn").addEventListener("click", () => {
+        const rawRoom = document.getElementById("ann-room-input").value.trim();
+        const msg = document.getElementById("ann-msg-input").value.trim();
+        if (!msg) { alert("アナウンス内容を入力してください"); return; }
+        const dbKey = formatChatDbKey(rawRoom);
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+        db.ref("rooms/" + dbKey).push({
+          name: "YOUR運営",
+          text: "👑 【管理者アナウンス】\n" + msg,
+          type: "system",
+          time: timeStr
+        }).then(() => {
+          document.getElementById("ann-msg-input").value = "";
+          alert(dbKey.replace(/_/g, ".") + " にアナウンスを送信しました！");
+          loadAllData();
+        });
+      });
+
+      function loadAllData() {
+        db.ref("news").once("value", snap => {
+          const list = document.getElementById("news-list");
+          const data = snap.val() || {};
+          const keys = Object.keys(data).reverse();
+          document.getElementById("cnt-news").textContent = keys.length;
+          if (!keys.length) { list.innerHTML = '<div class="empty-msg">現在公開中のお知らせはありません</div>'; return; }
+          list.innerHTML = "";
+          keys.forEach(k => {
+            const item = data[k];
+            const card = document.createElement("div");
+            card.className = "item-card";
+            card.innerHTML = '<div class="item-head"><span class="item-title">📢 ' + escapeHTML(item.title) + '</span><span class="item-time">' + escapeHTML(item.date) + '</span></div><div class="item-body">' + escapeHTML(item.body) + '</div><button type="button" class="btn-del">🗑️ 削除する</button>';
+            card.querySelector(".btn-del").addEventListener("click", () => {
+              if (confirm("このお知らせを削除しますか？")) db.ref("news/" + k).remove().then(loadAllData);
+            });
+            list.appendChild(card);
+          });
+        });
+
+        db.ref("rooms").once("value", snap => {
+          const list = document.getElementById("chat-list");
+          const data = snap.val() || {};
+          const keys = Object.keys(data);
+          document.getElementById("cnt-chat").textContent = keys.length;
+          if (!keys.length) { list.innerHTML = '<div class="empty-msg">現在データがあるチャット部屋はありません</div>'; return; }
+          list.innerHTML = "";
+          keys.forEach(k => {
+            const msgs = Object.values(data[k] || {});
+            const last = msgs[msgs.length - 1] || {};
+            const displayId = k.replace(/_/g, ".");
+            const card = document.createElement("div");
+            card.className = "item-card";
+            card.innerHTML = '<div class="item-head"><span class="item-title">💬 ' + escapeHTML(displayId) + '</span><span class="item-time">全 ' + msgs.length + ' 件</span></div><div class="item-body">最新（' + escapeHTML(last.name || "") + '）：' + escapeHTML(last.type === "draw" ? "[画像]" : (last.text || "")) + '</div><button type="button" class="btn-del">🗑️ 部屋の履歴を全削除</button>';
+            card.querySelector(".btn-del").addEventListener("click", () => {
+              if (confirm(displayId + " のチャット履歴をすべて削除しますか？")) {
+                db.ref("rooms/" + k).remove();
+                db.ref("pins/" + k).remove().then(loadAllData);
+              }
+            });
+            list.appendChild(card);
+          });
+        });
+
+        db.ref("inquiries").once("value", snap => {
+          const p = document.getElementById("panel-inquiries");
+          const data = snap.val() || {};
+          const keys = Object.keys(data).reverse();
+          document.getElementById("cnt-inq").textContent = keys.length;
+          if (!keys.length) { p.innerHTML = '<div class="empty-msg">現在お問い合わせはありません</div>'; return; }
+          p.innerHTML = "";
+          keys.forEach(k => {
+            const item = data[k];
+            const card = document.createElement("div");
+            card.className = "item-card";
+            card.innerHTML = '<div class="item-head"><span class="item-title">👤 ' + escapeHTML(item.name) + '</span><span class="item-time">' + escapeHTML(item.time) + '</span></div><div class="item-body">' + escapeHTML(item.message) + '</div><button type="button" class="btn-del">🗑️ 削除する</button>';
+            card.querySelector(".btn-del").addEventListener("click", () => {
+              if (confirm("このお問い合わせを削除しますか？")) db.ref("inquiries/" + k).remove().then(loadAllData);
+            });
+            p.appendChild(card);
+          });
+        });
+
+        db.ref("memos").once("value", snap => {
+          const p = document.getElementById("panel-memos");
+          const data = snap.val() || {};
+          const keys = Object.keys(data);
+          document.getElementById("cnt-memo").textContent = keys.length;
+          if (!keys.length) { p.innerHTML = '<div class="empty-msg">現在保存されている共有メモはありません</div>'; return; }
+          p.innerHTML = "";
+          keys.forEach(k => {
+            const m = data[k] || {};
+            const displayId = k.replace(/_/g, ".");
+            const preview = (m.text || "").slice(0, 120) || "（テキストなし・チェックリストのみ）";
+            const card = document.createElement("div");
+            card.className = "item-card";
+            card.innerHTML = '<div class="item-head"><span class="item-title">📝 ' + escapeHTML(displayId) + '</span></div><div class="item-body">' + escapeHTML(preview) + '</div><button type="button" class="btn-del">🗑️ このメモを削除</button>';
+            card.querySelector(".btn-del").addEventListener("click", () => {
+              if (confirm(displayId + " の共有メモを削除しますか？")) db.ref("memos/" + k).remove().then(loadAllData);
+            });
+            p.appendChild(card);
+          });
+        });
+      }
+
+      document.getElementById("refresh-btn").addEventListener("click", loadAllData);
+      loadAllData();
+    }
+  </script>
+</body>
+</html>
